@@ -1,0 +1,6 @@
+{
+  "name": "ahle-sunnat-fiqh",
+  "version": "0.1.0",
+  "description": "Modular Sunni Hanafi Barelvi (Maslak-e-Ala Hazrat) Islamic guidance skills organized into 29 non-overlapping topics covering Aqeedah, Ibadah, finance, family, lifestyle, and modern life.",
+  "contextFileName": "AGENTS.md"
+}

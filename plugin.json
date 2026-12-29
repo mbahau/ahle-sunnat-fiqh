@@ -1,0 +1,18 @@
+{
+  "name": "ahle-sunnat-fiqh",
+  "displayName": "Ahle Sunnat Hanafi Fiqh",
+  "version": "0.1.0",
+  "logo": "assets/logo.svg",
+  "description": "Modular Sunni Hanafi Barelvi (Maslak-e-Ala Hazrat) Islamic guidance skills organized into 29 non-overlapping topics covering Aqeedah, Ibadah, finance, family, lifestyle, and modern life.",
+  "author": {
+    "name": "MD BAHAUDDIN",
+    "url": "https://github.com/mbahau"
+  },
+  "homepage": "https://github.com/mbahau/ahle-sunnat-fiqh",
+  "repository": "https://github.com/mbahau/ahle-sunnat-fiqh",
+  "suggestedPrompts": [
+    "Explain the Hanafi Barelvi ruling and Sunnah steps for this Namaz question",
+    "Guide me on Nikah essentials, Mahr, and Walimah according to Hanafi Fiqh",
+    "Calculate Zakat step by step according to Hanafi Nisab rules"
+  ]
+}

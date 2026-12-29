@@ -1,0 +1,72 @@
+name: Validate Skills & Plugin Manifest
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate plugin.json and SKILL.md frontmatter
+        run: |
+          python - <<'EOF'
+          import json, re
+          from pathlib import Path
+
+          root = Path(".")
+          manifest = json.loads((root / "plugin.json").read_text(encoding="utf-8"))
+          allowed = {
+              "name", "displayName", "version", "description", "logo",
+              "suggestedPrompts", "author", "homepage", "repository", "disabled",
+          }
+          extra = set(manifest) - allowed
+          assert not extra, f"Unsupported top-level fields in plugin.json: {extra}"
+          if "logo" in manifest:
+              assert (root / manifest["logo"]).is_file(), f"Missing logo file: {manifest['logo']}"
+
+          seen = set()
+          errors = []
+          for d in sorted((root / "skills").iterdir()):
+              if not d.is_dir():
+                  continue
+              skill_file = d / "SKILL.md"
+              if not skill_file.is_file():
+                  errors.append(f"{d.name}: missing SKILL.md")
+                  continue
+              text = skill_file.read_text(encoding="utf-8")
+              m = re.match(r"^---\n(.*?)\n---\n", text, re.S)
+              if not m:
+                  errors.append(f"{d.name}: missing YAML frontmatter")
+                  continue
+              fm = m.group(1)
+              nm = re.search(r"^name:\s*(.+)$", fm, re.M)
+              desc = re.search(r"^description:\s*(.+)", fm, re.M)
+              if not nm or nm.group(1).strip() != d.name:
+                  errors.append(f"{d.name}: frontmatter name does not match directory")
+              if not desc:
+                  errors.append(f"{d.name}: missing description")
+              if d.name in seen:
+                  errors.append(f"{d.name}: duplicate skill name")
+              seen.add(d.name)
+
+          # Validate all agent manifests
+          for extra_manifest in [".claude-plugin/plugin.json", "gemini-extension.json"]:
+              p = root / extra_manifest
+              assert p.is_file(), f"Missing {extra_manifest}"
+              data = json.loads(p.read_text(encoding="utf-8"))
+              assert data.get("name") == manifest["name"], f"Name mismatch in {extra_manifest}"
+              assert data.get("version") == manifest["version"], f"Version mismatch in {extra_manifest}"
+
+          assert (root / "AGENTS.md").is_file(), "Missing AGENTS.md"
+
+          assert not errors, "Validation failed:\n" + "\n".join(errors)
+          print(f"OK: all manifests valid and {len(seen)} unique skills verified.")
+          EOF
